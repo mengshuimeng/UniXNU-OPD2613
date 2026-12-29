@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [板级对照](board/README.md) | 9 项中平台族和 UFS 主控基址相同，显示尺寸不同，6 项未知 | 参考手机的 PHY、帧缓冲和 GIC 参数可以直接使用 |
 | [ARM64 UEFI 虚拟机](vm/README.md) | QEMU + EDK II 实际执行 GOP 诊断程序，线性帧缓冲、仅 BLT、无 GOP 三种路径均符合预期 | 目标板已有 UEFI 或屏幕可用 |
-| [GPU 前端](gpu/README.md) | 在 Linux 主机上编译 NativeMetal 两个解析器，从合成 MTLB 读出 3 个函数体 | 已生成 G615 指令或完成 GPU 渲染 |
+| [NativeMali 离线编译](gpu/README.md) | 在 Linux 主机上将合成 MTLB 经 Mesa NIR 编译为 Valhall v11 指令，比较两种片元程序，另跑上游内置回归 | Air6 可以提交命令、执行着色器或渲染桌面 |
 
 ## 快速复现
 
@@ -33,7 +33,7 @@ python -B check.py
 
 ## 与上游快照集成
 
-下面四棵树放在本仓库的同级目录；用链接中的提交而非浮动分支。只有运行相应检查时才需要对应源码，仓库不包含上游归档、设备备份或个人日志。
+下面四棵树供原有检查使用，放在本仓库的同级目录。新的 [NativeMali 编译测试](gpu/README.md) 只需两个固定版本归档，不使用下面的 mesa-main。仓库不包含上游归档、设备备份或个人日志。
 
 | 同级目录 | 固定版本与用途 |
 | --- | --- |
@@ -49,7 +49,7 @@ python -B gpu/audit.py
 bash gpu/smoke.sh
 ~~~
 
-最后一条需要 Linux、g++ 和 C++17。在 Windows 可用 WSL，见 [GPU 说明](gpu/README.md)。额外执行 `python -B gpu/audit.py --strict` 会因 AIR 降级路径上 34 处高通相关标记而返回 1；这是待解决的依赖，不是已通过的兼容性测试。
+最后一条需要 Linux、g++ 和 C++17。在 Windows 可用 WSL。额外执行 `python -B gpu/audit.py --strict` 会因旧 NativeMetal 的 AIR 降级路径上 34 处高通相关标记而返回 1。NativeMali 使用另一套后端；这两项测试的结论不能混用。另见 [图形与板级源码对照](gpu/upstreams.md)。
 
 ## 当前边界和下一步
 
@@ -57,6 +57,6 @@ bash gpu/smoke.sh
 
 1. 核对 OPD2613 的启动接口与内存交接约定；QEMU 的虚拟平台不提供这部分信息。
 2. 用正确硬件版本的设备树核对 GIC、保留内存、UFS PHY 和显示参数，未证实字段继续保持空值。
-3. 在主机把 AIR 资源绑定与 IR3 表达解耦，再对照 Mesa 验证 NIR；单独验证 GPU 硬件执行。
+3. 把编译结果及资源绑定接入离线命令编码测试，再单独验证 OPD2613 的 GPU 提交、同步和计算回读。
 
 厂商开发启动与恢复途径未确认。这里的实验不需要提前清空设备或改动启动锁。

@@ -103,13 +103,13 @@ id = "gpu"
 status = "planned"
 components = []
 paths = ["gpu/**"]
-inputs = ["Mali-G615 MC2、NativeMetal 和 Mesa，具体版本见 gpu/README.md。"]
-configuration = ["只编译主机端 MTLB 和 bitcode 解析器，不选择 Adreno 后端。"]
-procedure = ["bash gpu/smoke.sh；python gpu/audit.py --strict"]
-findings = ["解析器可处理合成样本，但 AIR 降级仍生成 IR3 专用资源表达。"]
+inputs = ["OPD2613 为 Mali-G615 MC2；离线编译使用联想 NativeMali 722aff5、Mesa 85fda3b 和合成 MTLB。"]
+configuration = ["Linux x86_64 上使用 Clang++ 14 和 Mesa Panfrost，目标为上游 G615 v11 预设，不是实测 GPU ID。"]
+procedure = ["python3 -u -B gpu/valhall.py -j 4 --out build/gpu/valhall-verified"]
+findings = ["NativeMali 在主机生成 Valhall 指令；替换被调用的函数会改变 NIR、二进制及反汇编。旧 NativeMetal 的 IR3 依赖另列。"]
 completion = ["需有可复现的 G615 离线编译，再独立核验调度、同步、计算回读和画面。"]
 limits = ["未实现 Mali XNU 驱动、固件管理或 GPU 加速。"]
-next_action = ["分离编译选项和资源绑定表示，建立首个无 IR3 的中间结果测试。"]
+next_action = ["把离线编译结果及资源绑定接入 CSF 命令编码测试；提交、同步与回读须单独实测。"]
 
 [[area]]
 id = "network"
