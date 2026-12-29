@@ -1,0 +1,191 @@
+schema_version = 1
+
+[device]
+name = "opd2613"
+soc = "MT8775"
+os_profile = "unselected"
+summary = "OPPO Pad Air6 / OP6930L1。仅离线板级分析、GOP 诊断应用和 GPU 前端实验，无板级固件、XNU 启动或加速结论。"
+
+[[area]]
+id = "configuration"
+status = "implemented"
+components = []
+paths = ["board.toml", "board/**", ".gitignore", ".gitattributes", "porting.toml"]
+inputs = ["OPD2613 的去标识 Android 读数与 malachite 分支 6504a27a9ad4bdf2535296e9fc306ecc4a4afb45。"]
+configuration = ["example=true，未绑定 OS 或 SoC feed；不从小米派生启动参数。"]
+procedure = ["python -m board.compare ../uefi-malachite-malachite"]
+findings = ["SoC 型号 MT8775 与平台名 mt6878 分开表示；9 项对照有 6 项无实测值。"]
+completion = ["参考源码与板级观测分列，缺失数据不会落为参考值。"]
+limits = ["未选择内核配置、ABI 或补丁序列。"]
+next_action = ["取得对应硬件版本的设备树后核对芯片和板级标识。"]
+evidence = [{kind="source", reference="board/compare.py", result="对照表分别报告一致、不同和未知。"}]
+
+[[area]]
+id = "firmware"
+status = "planned"
+components = ["DarwinBoot"]
+paths = ["firmware/**"]
+inputs = ["OPD2613 专属平台包、引导约定、官方恢复资料。"]
+configuration = ["未选择固件地址或启动镜像头。"]
+procedure = ["在板级内存和外设参数确认后独立审查 DSC、FDF 与保留区。"]
+findings = ["参考分支的 BootShim 与载荷布局面向另一台设备。"]
+completion = ["可重复进入目标机的 UEFI 环境且能返回原系统。"]
+limits = ["尚未确认受支持的自定义系统启动途径。"]
+next_action = ["先核实开发启动与恢复条件，不把 GOP 应用作为固件。"]
+
+[[area]]
+id = "cpu"
+status = "planned"
+components = ["ArmCpu", "ArmDTPlatform"]
+paths = ["dts/cpu*"]
+inputs = ["4 × A55、4 × A78；需补 MPIDR、PSCI、定时器和中断信息。"]
+configuration = ["CPU 逻辑编号不作为硬件亲和性。"]
+procedure = ["用设备树交叉核对 GIC、时钟、CPU enable-method。"]
+findings = ["Android CPU part 为 0xd05、0xd41。"]
+completion = ["主核、定时中断、次核和 IPI 分别有目标机日志。"]
+limits = ["两个 GIC 基址仍未知。"]
+next_action = ["收集对应板型中断控制器节点。"]
+
+[[area]]
+id = "memory"
+status = "planned"
+components = []
+paths = ["dts/memory*"]
+inputs = ["DRAM、保留区、DMA 位宽、SMMU 所有权和缓存属性。"]
+configuration = ["不使用小米内存表。"]
+procedure = ["对照固件交接区和设备树，检查区间重叠。"]
+findings = ["Android 页大小 4096 不是 XNU 页大小的证据。"]
+completion = ["启动所需的所有区间和 DMA 范围可追溯、无冲突。"]
+limits = ["无目标板内存表。"]
+next_action = ["优先确认显示保留区与固件占用范围。"]
+
+[[area]]
+id = "storage"
+status = "planned"
+components = []
+paths = ["drivers/storage/**"]
+inputs = ["UFS 主机、PHY、时钟、复位、供电、DMA、LUN 信息。"]
+configuration = ["仅记录主控路径中的 0x112b0000。"]
+procedure = ["分别验证固件块读取和 XNU 设备枚举。"]
+findings = ["主控基址与参考树一致，未证实 PHY 一致。"]
+completion = ["可重复只读枚举与正确的块大小、容量和分区信息。"]
+limits = ["尚无驱动或挂根测试。"]
+next_action = ["查证本机 UFS PHY 及其时钟依赖。"]
+
+[[area]]
+id = "display"
+status = "planned"
+components = ["GopFramebuffer"]
+paths = ["drivers/display/**"]
+inputs = ["Android 1980×2800、待采集的 GOP、面板、时序与背光信息。"]
+configuration = ["不强制 Android 分辨率；诊断程序归入 diagnostics。"]
+procedure = ["比对 GOP 模式、保留区、像素格式、跨度与可用字节数。"]
+findings = ["参考设备的 1248 像素跨度无法容纳本机原生未缩放行。"]
+completion = ["固件至 XNU 交接后可稳定显示已知测试画面。"]
+limits = ["没有实机 GOP 数据。"]
+next_action = ["核实早期控制器及面板方向。"]
+
+[[area]]
+id = "input"
+status = "planned"
+components = []
+paths = ["drivers/input/**"]
+inputs = ["触控、笔、按键的总线、IRQ 和坐标系。"]
+configuration = ["未选择驱动。"]
+procedure = ["分开确认触摸与笔的事件源和坐标范围。"]
+findings = ["Android 只显示 touchpanel 和 touchpanel_pen 名称。"]
+completion = ["坐标和抬起事件与实际面板方向一致。"]
+limits = ["控制器型号不明。"]
+next_action = ["从板级资料确认控制器和总线。"]
+
+[[area]]
+id = "gpu"
+status = "planned"
+components = []
+paths = ["gpu/**"]
+inputs = ["Mali-G615 MC2、NativeMetal 和 Mesa，具体版本见 gpu/README.md。"]
+configuration = ["只编译主机端 MTLB 和 bitcode 解析器，不选择 Adreno 后端。"]
+procedure = ["bash gpu/smoke.sh；python gpu/audit.py --strict"]
+findings = ["解析器可处理合成样本，但 AIR 降级仍生成 IR3 专用资源表达。"]
+completion = ["需有可复现的 G615 离线编译，再独立核验调度、同步、计算回读和画面。"]
+limits = ["未实现 Mali XNU 驱动、固件管理或 GPU 加速。"]
+next_action = ["分离编译选项和资源绑定表示，建立首个无 IR3 的中间结果测试。"]
+
+[[area]]
+id = "network"
+status = "planned"
+components = []
+paths = ["drivers/network/**"]
+inputs = ["无线控制器、总线、固件、IRQ 与电源。"]
+configuration = ["未启用网络。"]
+procedure = ["先确认硬件枚举，再验证关联与包收发。"]
+findings = ["暂无可匹配的目标驱动。"]
+completion = ["目标机可稳定关联和双向传输。"]
+limits = ["未证实控制器型号。"]
+next_action = ["核对 Wi-Fi 与蓝牙组合芯片。"]
+
+[[area]]
+id = "cellular"
+status = "planned"
+components = []
+paths = ["drivers/cellular/**"]
+inputs = ["OPD2613 的产品变体与调制解调器配置。"]
+configuration = ["不启用蜂窝功能。"]
+procedure = ["先按准确产品型号核实是否存在基带。"]
+findings = ["未从平台名称推断蜂窝能力。"]
+completion = ["确认无此硬件，或单独验证存在的调制解调器。"]
+limits = ["无线版本未独立确认。"]
+next_action = ["对照该 SKU 的官方硬件规格。"]
+
+[[area]]
+id = "audio"
+status = "planned"
+components = []
+paths = ["drivers/audio/**"]
+inputs = ["SoC 音频路径、编解码器、功放和 DSP。"]
+configuration = ["未选择音频组件。"]
+procedure = ["分开确认回放、采集和扬声器路由。"]
+findings = ["无可移植的已确认路由表。"]
+completion = ["独立验证播放和录音。"]
+limits = ["未获得板级音频资料。"]
+next_action = ["核实 codec、功放型号及依赖。"]
+
+[[area]]
+id = "power"
+status = "planned"
+components = []
+paths = ["drivers/power/**"]
+inputs = ["PMIC、稳压器、时钟、电池和温度传感器。"]
+configuration = ["不写供电或时钟寄存器。"]
+procedure = ["对照设备树追溯各设备的上电依赖。"]
+findings = ["同平台不能证明 PMIC 和供电拓扑相同。"]
+completion = ["监测读数单位正确，电源状态切换可恢复。"]
+limits = ["不进行实机电源操作。"]
+next_action = ["建立板级电源域和时钟清单。"]
+
+[[area]]
+id = "packaging"
+status = "planned"
+components = []
+paths = ["package/**"]
+inputs = ["匹配的内核 ABI、固件、设备树、OS 和启动布局。"]
+configuration = ["禁止将主机诊断产物当成系统包。"]
+procedure = ["全部先决条件满足后再定义机型打包规则。"]
+findings = ["当前只有独立 ARM64 EFI 应用。"]
+completion = ["完整版本和依赖可复现、目标板检查通过。"]
+limits = ["未选系统版本，没有 boot.img。"]
+next_action = ["先完成硬件和固件审查。"]
+
+[[area]]
+id = "diagnostics"
+status = "implemented"
+components = []
+paths = ["probe/**", "check.py", "test_check.py"]
+inputs = ["Zig 0.13.0、Python、UEFI GOP 和本地模拟接口。"]
+configuration = ["诊断应用只读当前模式，不设置模式、不访问帧缓冲内容。"]
+procedure = ["python check.py"]
+findings = ["按每行实际跨度而非可见宽度核算空间；首个可用 GOP 不一定是内置面板。"]
+completion = ["在主机覆盖异常模式和边界条件，并校验 PE 的架构、子系统、入口。"]
+limits = ["主机测试和交叉编译不能代替实机启动。"]
+next_action = ["在独立 ARM64 UEFI 模拟环境核对协议输出与缺失协议返回码。"]
+evidence = [{kind="source", reference="probe/main.zig", result="读取当前 GOP，输出模式信息并拒绝不支持的布局。"}]

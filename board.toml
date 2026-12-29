@@ -1,0 +1,14 @@
+schema_version = 2
+
+# Inventory only. Keep packaging disabled until a target SoC tree, OS ABI,
+# memory map, DTS and board firmware have all been independently verified.
+[board]
+example = true
+name = "opd2613"
+description = "OPPO Pad Air6 / OP6930L1 — offline research, not a boot target"
+soc = "MT8775"
+os_profile = "unselected"
+
+[components]
+# Candidates for the first CPU/display milestone, not linked drivers.
+include = ["ArmCpu", "ArmDTPlatform", "DarwinBoot", "GopFramebuffer"]

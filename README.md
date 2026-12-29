@@ -1,0 +1,58 @@
+# UniXNU · OPPO Pad Air6 (OPD2613)
+
+面向 **OP6930L1 / MT8775 / Mali-G615 MC2** 的独立移植实验。目标是先验证启动所需的板级条件，再验证图形路径。当前可以在电脑上复现，不需要平板或解锁。
+
+**没有可刷写镜像。** 本仓库的 EFI 应用依赖已经运行的 UEFI 环境，不能初始化这台平板，也不是 Android 启动镜像。未完成 OPD2613 的固件、XNU 启动、iPadOS 或 Metal 加速。
+
+## 可复现的成果
+
+| 模块 | 已验证 | 不能由此推出 |
+| --- | --- | --- |
+| [板级对照](board/README.md) | 9 项中平台族和 UFS 主控基址相同，显示尺寸不同，6 项未知 | 参考手机的 PHY、帧缓冲和 GIC 参数可以直接使用 |
+| [GOP 诊断](probe/main.zig) | 通过模拟协议、布局边界测试，交叉编译为 ARM64 EFI 应用 | 目标板已有 UEFI 或屏幕可用 |
+| [GPU 前端](gpu/README.md) | 在 Linux 主机上编译 NativeMetal 两个解析器，从合成 MTLB 读出 3 个函数体 | 已生成 G615 指令或完成 GPU 渲染 |
+
+## 快速复现
+
+仓库根目录运行。Python 3.11+，Zig 固定 0.13.0。仅执行 Python 测试时不需要 Zig。
+
+~~~sh
+python -B -m unittest discover -v
+# 若 PATH 中没有 Zig 0.13.0，可安装在本项目目录：
+python -m pip install --target .tools --only-binary=:all: --no-deps ziglang==0.13.0
+python -B check.py
+~~~
+
+[check.py](check.py) 运行 Python 和 Zig 测试，用 [板型数据](board/opd2613.json) 生成仅供对照的屏幕尺寸，编译并检查本地 build/opd2613-gop.efi 的 PE 架构、EFI 应用子系统、文件边界和可执行入口，输出 SHA256。构建不会访问平板。构建目录和工具不进 Git。
+
+诊断程序优先查询控制台的 Graphics Output Protocol (GOP)，若只能取到第一个可用 GOP，会明确标记来源。只通过 UEFI 文本控制台报告当前模式，不设置显示模式、不读写帧缓冲内容，不操作存储。仅对已知 32 位 RGB/BGR 模式计算实际跨度和空间。模拟测试采用 1984 像素跨度和合成地址，**不代表实机参数**。
+
+## 与上游快照集成
+
+下面四棵树放在本仓库的同级目录；用链接中的提交而非浮动分支。只有运行相应检查时才需要对应源码，仓库不包含上游归档、设备备份或个人日志。
+
+| 同级目录 | 固定版本与用途 |
+| --- | --- |
+| UniXNU-HEAD | [UniXNU 45d3308](https://github.com/UniXNU/UniXNU/tree/45d3308c932cc32ee3b604900ed4e347a4ba59d1) · 记录校验 |
+| uefi-malachite-malachite | [malachite 6504a27](https://github.com/ghidgdsr/uefi-malachite/tree/6504a27a9ad4bdf2535296e9fc306ecc4a4afb45) · 参考板，不用默认分支 |
+| NativeMetal-HEAD | [NativeMetal 19d7e70](https://github.com/UniXNU/NativeMetal/tree/19d7e705ad716b3659908a7bc2eb7536de0b65e0) · C++ 解析器与样本 |
+| mesa-main | [Mesa 3942883](https://gitlab.freedesktop.org/mesa/mesa/-/tree/3942883ac0861246d0e275082177530b51612afc) · 型号、NIR 编译入口 |
+
+~~~sh
+python -X utf8 -B ../UniXNU-HEAD/scripts/porting-record.py check --device .
+python -B -m board.compare ../uefi-malachite-malachite
+python -B gpu/audit.py
+bash gpu/smoke.sh
+~~~
+
+最后一条需要 Linux、g++ 和 C++17。在 Windows 可用 WSL，见 [GPU 说明](gpu/README.md)。额外执行 `python -B gpu/audit.py --strict` 会因 AIR 降级路径上 34 处高通相关标记而返回 1；这是待解决的依赖，不是已通过的兼容性测试。
+
+## 当前边界和下一步
+
+[board.toml](board.toml) 是禁用打包的清单草案，`example=true`，`unselected` 明确表示尚未选定 OS，不是有效的构建目标。[porting.toml](porting.toml) 按上游格式维护 14 个领域的证据和缺项。格式校验不等于整板移植验收。
+
+1. 在 ARM64 UEFI 虚拟机验证诊断应用的真实协议调用，分别记录有 GOP 和没有 GOP 的输出。
+2. 用正确硬件版本的设备树核对 GIC、保留内存、UFS PHY 和显示参数，未证实字段继续保持空值。
+3. 在主机把 AIR 资源绑定与 IR3 表达解耦，再对照 Mesa 验证 NIR；单独验证 GPU 硬件执行。
+
+厂商开发启动与恢复途径未确认。这里的实验不需要提前清空设备或改动启动锁。

@@ -1,0 +1,20 @@
+{
+  "model": "OPD2613",
+  "device": "OP6930L1",
+  "soc": "MT8775",
+  "platform": "mt6878",
+  "android_page_bytes": 4096,
+  "cpu_clusters": [
+    {"cpus": [0, 1, 2, 3], "part": "0xd05", "core": "Cortex-A55", "max_khz": 2000000},
+    {"cpus": [4, 5, 6, 7], "part": "0xd41", "core": "Cortex-A78", "max_khz": 2500000}
+  ],
+  "gpu": "Mali-G615 MC2",
+  "display_px": [1980, 2800],
+  "ufs_hc_base": "0x112b0000",
+  "ufs_phy_base": null,
+  "framebuffer_stride_px": null,
+  "framebuffer_base": null,
+  "framebuffer_color_bits": null,
+  "gic_dist_base": null,
+  "gic_redist_base": null
+}
