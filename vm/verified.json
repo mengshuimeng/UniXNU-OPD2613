@@ -1,0 +1,51 @@
+{
+  "source_revision": "5d213faeabfc2bafd695168e12d305d6f67c1243",
+  "scope": "QEMU virt / Cortex-A57 / TCG / 512 MiB; not OPD2613 hardware",
+  "zig": "0.13.0",
+  "firmware_package": "Ubuntu qemu-efi-aarch64 2022.02-3ubuntu0.22.04.7",
+  "tests": {
+    "python": 17,
+    "zig": 9,
+    "qemu": 3
+  },
+  "probe": {
+    "machine": "ARM64",
+    "subsystem": "EFI_APPLICATION",
+    "entry_rva": "0x1000",
+    "size": 7680,
+    "sha256": "1c0d3cba96ae58ec7eca51819394879fd1dfaa408e6809f7556dcb2de1125ca4"
+  },
+  "vm_parent": {
+    "machine": "ARM64",
+    "subsystem": "EFI_APPLICATION",
+    "entry_rva": "0x1000",
+    "size": 9728,
+    "sha256": "52661436b8e5dc7de3e12be3b0e546b8d3aa8843081ca8657225e6a10547f345"
+  },
+  "firmware_sha256": "092388aafcb52093866968c603c0347253484dc032da4f2212b6fe80cdd2a6a0",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "cases": {
+    "ramfb": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 GOP probe / observation only",
+      "source=console mode=1 800x600 pitch_px=800 format=1",
+      "base=0x58430000 bytes=3145728 android_match=different",
+      "row_bytes=3200 required=1920000 end_exclusive=0x58730000",
+      "OPD2613-VM StartImage=0x0"
+    ],
+    "blt": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 GOP probe / observation only",
+      "source=console mode=12 1280x800 pitch_px=1280 format=3",
+      "base=0x0 bytes=0 android_match=different",
+      "layout not confirmed: UnsupportedFormat",
+      "OPD2613-VM StartImage=0x8000000000000003"
+    ],
+    "none": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 GOP probe / observation only",
+      "GOP unavailable: 0x800000000000000e",
+      "OPD2613-VM StartImage=0x800000000000000e"
+    ]
+  }
+}

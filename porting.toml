@@ -178,7 +178,7 @@ next_action = ["先完成硬件和固件审查。"]
 
 [[area]]
 id = "diagnostics"
-status = "implemented"
+status = "host-verified"
 components = []
 paths = ["probe/**", "vm/**", "check.py", "test_check.py"]
 inputs = ["Zig 0.13.0、Python、QEMU AArch64 TCG、EDK II ArmVirt。"]
@@ -188,4 +188,7 @@ findings = ["ramfb 返回有效线性帧缓冲。virtio-gpu-pci 有 GOP 但只�
 completion = ["三次独立引导均获得可核验的协议输出及返回值，且仅在线性帧缓冲上验算地址区间。"]
 limits = ["仅验证 ArmVirt 上的诊断程序，不是 MT8775 板级固件或 XNU。"]
 next_action = ["取得目标板资料后，核对帧缓冲与保留区的覆盖关系，不沿用虚拟机地址。"]
-evidence = [{kind="source", reference="probe/main.zig", result="读取当前 GOP，输出模式信息并拒绝不支持的布局。"}]
+evidence = [
+    {kind="source", reference="probe/main.zig", result="读取当前 GOP，输出模式信息并拒绝不支持的布局。"},
+    {kind="host", reference="vm/verified.json", revision="5d213faeabfc2bafd695168e12d305d6f67c1243", command="python -B check.py && wsl.exe -d Ubuntu-22.04 --exec python3 -B -m vm.run --prefix .tools/qemu", result="Python 17、Zig 9、QEMU 3 项通过；EDK II StartImage 分别返回 SUCCESS、UNSUPPORTED、NOT_FOUND。"},
+]

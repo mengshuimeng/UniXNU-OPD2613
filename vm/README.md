@@ -32,4 +32,6 @@ python3 -B -m vm.run
 
 ## 证据
 
+[已验证的结果和串口摘录](verified.json) 对应 [5d213fa](https://github.com/mengshuimeng/UniXNU-OPD2613/commit/5d213faeabfc2bafd695168e12d305d6f67c1243)。QEMU 6.2.0 的 ramfb 模式实测 800×600、每行 3200 字节，所需 1,920,000 字节小于分配的 3,145,728 字节。三次启动的子程序完全相同。
+
 三个用例全部通过才生成 `build/vm/report.json`，其中包括应用与固件的 SHA256、QEMU 版本、三组串口关键行。原始串口和模拟器诊断仅保存在本地 `build/vm/*.log`；测试程序、虚拟盘、工具、固件不纳入版本库。不同构建的 PE 时间戳可能不同，应核对同一次运行的哈希。
