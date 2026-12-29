@@ -62,7 +62,7 @@ def main():
         subprocess.run(cmd, cwd=ROOT, env=env, check=True)
 
     run(sys.executable, "-B", "-m", "unittest", "discover", "-v")
-    run(zig, "fmt", "--check", "probe")
+    run(zig, "fmt", "--check", "probe", "vm/harness.zig")
     profile = json.loads((ROOT / "board/opd2613.json").read_text(encoding="utf-8"))
     w, h = profile["display_px"]
     if profile["model"] != "OPD2613" or not all(type(v) is int and 0 < v < 65536 for v in (w, h)):
@@ -74,7 +74,16 @@ def main():
     run(zig, "build-exe", "-target", "aarch64-uefi", "-O", "ReleaseSmall",
         "--dep", "profile", "-Mroot=probe/main.zig", "-Mprofile=build/profile.zig",
         "-femit-bin=build/opd2613-gop.efi")
-    print(json.dumps(inspect_pe(image.read_bytes()), indent=2))
+    child = image.read_bytes()
+    report = {"probe": inspect_pe(child)}
+    run(zig, "build-exe", "-target", "aarch64-uefi", "-O", "ReleaseSmall",
+        "--dep", "probe_efi", "-Mroot=vm/harness.zig", "-Mprobe_efi=build/opd2613-gop.efi",
+        "-femit-bin=build/vm-parent.efi")
+    parent = (BUILD / "vm-parent.efi").read_bytes()
+    report["vm_parent"] = inspect_pe(parent)
+    if child not in parent:
+        raise ValueError("VM harness is not carrying the freshly built probe")
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

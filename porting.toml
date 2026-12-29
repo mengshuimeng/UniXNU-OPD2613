@@ -4,7 +4,7 @@ schema_version = 1
 name = "opd2613"
 soc = "MT8775"
 os_profile = "unselected"
-summary = "OPPO Pad Air6 / OP6930L1。仅离线板级分析、GOP 诊断应用和 GPU 前端实验，无板级固件、XNU 启动或加速结论。"
+summary = "OPPO Pad Air6 / OP6930L1。ARM64 虚拟机已运行 GOP 诊断；无目标板固件、XNU 启动或 GPU 加速结论。"
 
 [[area]]
 id = "configuration"
@@ -180,12 +180,12 @@ next_action = ["先完成硬件和固件审查。"]
 id = "diagnostics"
 status = "implemented"
 components = []
-paths = ["probe/**", "check.py", "test_check.py"]
-inputs = ["Zig 0.13.0、Python、UEFI GOP 和本地模拟接口。"]
-configuration = ["诊断应用只读当前模式，不设置模式、不访问帧缓冲内容。"]
-procedure = ["python check.py"]
-findings = ["按每行实际跨度而非可见宽度核算空间；首个可用 GOP 不一定是内置面板。"]
-completion = ["在主机覆盖异常模式和边界条件，并校验 PE 的架构、子系统、入口。"]
-limits = ["主机测试和交叉编译不能代替实机启动。"]
-next_action = ["在独立 ARM64 UEFI 模拟环境核对协议输出与缺失协议返回码。"]
+paths = ["probe/**", "vm/**", "check.py", "test_check.py"]
+inputs = ["Zig 0.13.0、Python、QEMU AArch64 TCG、EDK II ArmVirt。"]
+configuration = ["测试父应用用 UEFI LoadImage 和 StartImage 调用原始诊断 PE；子程序只读当前模式，不修改帧缓冲。"]
+procedure = ["python -B check.py", "python3 -B -m vm.run"]
+findings = ["ramfb 返回有效线性帧缓冲。virtio-gpu-pci 有 GOP 但只有 BLT，必须与未提供 GOP 的无显卡情形分开。"]
+completion = ["三次独立引导均获得可核验的协议输出及返回值，且仅在线性帧缓冲上验算地址区间。"]
+limits = ["仅验证 ArmVirt 上的诊断程序，不是 MT8775 板级固件或 XNU。"]
+next_action = ["取得目标板资料后，核对帧缓冲与保留区的覆盖关系，不沿用虚拟机地址。"]
 evidence = [{kind="source", reference="probe/main.zig", result="读取当前 GOP，输出模式信息并拒绝不支持的布局。"}]

@@ -9,7 +9,7 @@
 | 模块 | 已验证 | 不能由此推出 |
 | --- | --- | --- |
 | [板级对照](board/README.md) | 9 项中平台族和 UFS 主控基址相同，显示尺寸不同，6 项未知 | 参考手机的 PHY、帧缓冲和 GIC 参数可以直接使用 |
-| [GOP 诊断](probe/main.zig) | 通过模拟协议、布局边界测试，交叉编译为 ARM64 EFI 应用 | 目标板已有 UEFI 或屏幕可用 |
+| [ARM64 UEFI 虚拟机](vm/README.md) | QEMU + EDK II 实际执行 GOP 诊断程序，线性帧缓冲、仅 BLT、无 GOP 三种路径均符合预期 | 目标板已有 UEFI 或屏幕可用 |
 | [GPU 前端](gpu/README.md) | 在 Linux 主机上编译 NativeMetal 两个解析器，从合成 MTLB 读出 3 个函数体 | 已生成 G615 指令或完成 GPU 渲染 |
 
 ## 快速复现
@@ -23,7 +23,9 @@ python -m pip install --target .tools --only-binary=:all: --no-deps ziglang==0.1
 python -B check.py
 ~~~
 
-[check.py](check.py) 运行 Python 和 Zig 测试，用 [板型数据](board/opd2613.json) 生成仅供对照的屏幕尺寸，编译并检查本地 build/opd2613-gop.efi 的 PE 架构、EFI 应用子系统、文件边界和可执行入口，输出 SHA256。构建不会访问平板。构建目录和工具不进 Git。
+[check.py](check.py) 运行 Python 和 Zig 测试，用 [板型数据](board/opd2613.json) 生成仅供对照的屏幕尺寸。它编译诊断程序和测试父应用，检查两者的 PE 架构、EFI 子系统和可执行入口，还会核验父应用内嵌的子程序并输出 SHA256。构建不会访问平板。
+
+在已安装 QEMU 和 ArmVirt 固件的 Linux 环境运行 `python3 -B -m vm.run`，实际启动三次 ARM64 虚拟机。详见[复现方法和判定规则](vm/README.md)。
 
 诊断程序优先查询控制台的 Graphics Output Protocol (GOP)，若只能取到第一个可用 GOP，会明确标记来源。只通过 UEFI 文本控制台报告当前模式，不设置显示模式、不读写帧缓冲内容，不操作存储。仅对已知 32 位 RGB/BGR 模式计算实际跨度和空间。模拟测试采用 1984 像素跨度和合成地址，**不代表实机参数**。
 
@@ -51,7 +53,7 @@ bash gpu/smoke.sh
 
 [board.toml](board.toml) 是禁用打包的清单草案，`example=true`，`unselected` 明确表示尚未选定 OS，不是有效的构建目标。[porting.toml](porting.toml) 按上游格式维护 14 个领域的证据和缺项。格式校验不等于整板移植验收。
 
-1. 在 ARM64 UEFI 虚拟机验证诊断应用的真实协议调用，分别记录有 GOP 和没有 GOP 的输出。
+1. 核对 OPD2613 的启动接口与内存交接约定；QEMU 的虚拟平台不提供这部分信息。
 2. 用正确硬件版本的设备树核对 GIC、保留内存、UFS PHY 和显示参数，未证实字段继续保持空值。
 3. 在主机把 AIR 资源绑定与 IR3 表达解耦，再对照 Mesa 验证 NIR；单独验证 GPU 硬件执行。
 
