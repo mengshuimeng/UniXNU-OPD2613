@@ -67,8 +67,12 @@ def main():
     w, h = profile["display_px"]
     if profile["model"] != "OPD2613" or not all(type(v) is int and 0 < v < 65536 for v in (w, h)):
         raise ValueError("invalid OPD2613 display profile")
+    ufs = int(profile["ufs_hc_base"], 16)
+    if not 0 < ufs < 2**64 or ufs % 4096:
+        raise ValueError("invalid OPD2613 UFS host reference")
     (BUILD / "profile.zig").write_text(
-        f"pub const width: u32 = {w};\npub const height: u32 = {h};\n", encoding="ascii")
+        f"pub const width: u32 = {w};\npub const height: u32 = {h};\n"
+        f"pub const ufs_base: u64 = {ufs:#x};\n", encoding="ascii")
     run(zig, "test", "--dep", "profile", "-Mroot=probe/mock.zig", "-Mprofile=build/profile.zig")
     image = BUILD / "opd2613-gop.efi"
     run(zig, "build-exe", "-target", "aarch64-uefi", "-O", "ReleaseSmall",

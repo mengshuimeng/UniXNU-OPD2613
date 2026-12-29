@@ -4,7 +4,7 @@ schema_version = 1
 name = "opd2613"
 soc = "MT8775"
 os_profile = "unselected"
-summary = "OPPO Pad Air6 / OP6930L1。ARM64 虚拟机已运行 GOP 诊断；主机已完成 Valhall 离线编译和 CSF 命令编解码。无目标板固件、XNU 启动或 GPU 加速结论。"
+summary = "OPPO Pad Air6 / OP6930L1。ARM64 虚拟机已验证设备树、UEFI 内存表和 GOP 诊断；主机已完成 Valhall 离线编译和 CSF 命令编解码。无目标板固件、XNU 启动或 GPU 加速结论。"
 
 [[area]]
 id = "configuration"
@@ -14,11 +14,14 @@ paths = ["board.toml", "board/**", ".gitignore", ".gitattributes", "porting.toml
 inputs = ["OPD2613 的去标识 Android 读数与 malachite 分支 6504a27a9ad4bdf2535296e9fc306ecc4a4afb45。"]
 configuration = ["example=true，未绑定 OS 或 SoC feed；不从小米派生启动参数。"]
 procedure = ["python -m board.compare ../uefi-malachite-malachite"]
-findings = ["SoC 型号 MT8775 与平台名 mt6878 分开表示；9 项对照有 6 项无实测值。"]
+findings = ["SoC 型号 MT8775 与平台名 mt6878 分开表示；9 项对照有 6 项无实测值。Air5 与 Pad Go 2 通用 DTS 相同；与社区参考树的定时器、UFS 总线定义有差异，不推断目标板配置。"]
 completion = ["参考源码与板级观测分列，缺失数据不会落为参考值。"]
 limits = ["未选择内核配置、ABI 或补丁序列。"]
 next_action = ["取得对应硬件版本的设备树后核对芯片和板级标识。"]
-evidence = [{kind="source", reference="board/compare.py", result="对照表分别报告一致、不同和未知。"}]
+evidence = [
+    {kind="source", reference="board/compare.py", result="对照表分别报告一致、不同和未知。"},
+    {kind="source", reference="board/mt6878-reference.md", result="列出参考 DTS 快照及 CPU、定时器、GIC、UFS 和内存核对项。"},
+]
 
 [[area]]
 id = "firmware"
@@ -186,13 +189,13 @@ status = "host-verified"
 components = []
 paths = ["probe/**", "vm/**", "check.py", "test_check.py"]
 inputs = ["Zig 0.13.0、Python、QEMU AArch64 TCG、EDK II ArmVirt。"]
-configuration = ["测试父应用用 UEFI LoadImage 和 StartImage 调用原始诊断 PE；子程序只读当前模式，不修改帧缓冲。"]
+configuration = ["父应用用 UEFI LoadImage 和 StartImage 调用同一诊断 PE；子程序读取可选 DTB、当前 GOP 和 UEFI 内存表，不修改帧缓冲。"]
 procedure = ["python -B check.py", "python3 -B -m vm.run"]
-findings = ["ramfb 返回有效线性帧缓冲。virtio-gpu-pci 有 GOP 但只有 BLT，必须与未提供 GOP 的无显卡情形分开。"]
-completion = ["三次独立引导均获得可核验的协议输出及返回值，且仅在线性帧缓冲上验算地址区间。"]
-limits = ["仅验证 ArmVirt 上的诊断程序，不是 MT8775 板级固件或 XNU。"]
-next_action = ["取得目标板资料后，核对帧缓冲与保留区的覆盖关系，不沿用虚拟机地址。"]
+findings = ["ramfb 线性缓冲与仅 BLT、无 GOP 可区分。关闭 ACPI 后读出 2 核 GICv2 和 4 核 GICv3；后者从 512 增至 768 MiB 时，EFI 常规内存增加 65536 页。"]
+completion = ["六次独立引导均获得可核验的协议输出及返回值，DTB 字段和内存表差值符合虚拟硬件配置。"]
+limits = ["仅验证 ArmVirt，不是 MT8775 板级固件或 XNU。描述符覆盖不证明帧缓冲可写。UFS 地址匹配仅用合成树验证。"]
+next_action = ["补充保留内存解析，核对帧缓冲与保留区的覆盖关系，不沿用虚拟机地址。"]
 evidence = [
-    {kind="source", reference="probe/main.zig", result="读取当前 GOP，输出模式信息并拒绝不支持的布局。"},
+    {kind="source", reference="probe/main.zig", result="读取可选设备树、当前 GOP 和内存表，输出模式信息并拒绝不支持的布局。"},
     {kind="host", reference="vm/verified.json", revision="5d213faeabfc2bafd695168e12d305d6f67c1243", command="python -B check.py && wsl.exe -d Ubuntu-22.04 --exec python3 -B -m vm.run --prefix .tools/qemu", result="Python 17、Zig 9、QEMU 3 项通过；EDK II StartImage 分别返回 SUCCESS、UNSUPPORTED、NOT_FOUND。"},
 ]
