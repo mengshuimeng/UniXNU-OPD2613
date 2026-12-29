@@ -4,7 +4,7 @@ schema_version = 1
 name = "opd2613"
 soc = "MT8775"
 os_profile = "unselected"
-summary = "OPPO Pad Air6 / OP6930L1。ARM64 虚拟机已运行 GOP 诊断；无目标板固件、XNU 启动或 GPU 加速结论。"
+summary = "OPPO Pad Air6 / OP6930L1。ARM64 虚拟机已运行 GOP 诊断；主机已完成 Valhall 离线编译。无目标板固件、XNU 启动或 GPU 加速结论。"
 
 [[area]]
 id = "configuration"
@@ -110,6 +110,9 @@ findings = ["NativeMali 在主机生成 Valhall 指令；替换被调用的函�
 completion = ["需有可复现的 G615 离线编译，再独立核验调度、同步、计算回读和画面。"]
 limits = ["未实现 Mali XNU 驱动、固件管理或 GPU 加速。"]
 next_action = ["把离线编译结果及资源绑定接入 CSF 命令编码测试；提交、同步与回读须单独实测。"]
+evidence = [
+    {kind="host", reference="gpu/valhall-verified.md", revision="ff3dc55a12755db768d8c8a0073c99373581896a", command="python3 -u -B gpu/valhall.py -j 4 --out build/gpu/valhall-verified", result="两次 V1 的 NIR、机器码与反汇编各自一致，换用 V2 后三者均改变；两个变体各 128 字节机器码。nm73 子集成功编译 8 次，零失败。硬件驱动仍为 planned。"},
+]
 
 [[area]]
 id = "network"

@@ -2,6 +2,8 @@
 
 ## NativeMali：从合成 MTLB 到 Valhall v11
 
+[实测结果与输出哈希](valhall-verified.md) · [板级与图形项目对照](upstreams.md)
+
 主机测试调用[联想小新 Pad Pro 12.7 2025 项目的编译器](https://github.com/yuannengliang/xiaoxin-pad-pro-12.7-2025-ipados27/tree/722aff584fc8e75fd984715a9f695c3e1fa0501e/nativemali/drivers/ipados27-nativemali/air-to-valhall)，不是只检查字符串或解析文件头。使用上游的 G615 预设 `0xb8a31030`，**不是从 OPD2613 读取的硬件 ID**。没有使用 GPU、平板、Apple SDK、系统着色器或解锁工具。
 
 ### 从固定归档构建
