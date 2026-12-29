@@ -197,5 +197,6 @@ limits = ["仅验证 ArmVirt，不是 MT8775 板级固件或 XNU。描述符覆�
 next_action = ["补充保留内存解析，核对帧缓冲与保留区的覆盖关系，不沿用虚拟机地址。"]
 evidence = [
     {kind="source", reference="probe/main.zig", result="读取可选设备树、当前 GOP 和内存表，输出模式信息并拒绝不支持的布局。"},
+    {kind="host", reference="vm/platform-verified.json", revision="4da2cfd7749d382ae47fd0982e65d1b8bea8e39c", command="python -B check.py && wsl.exe -d Ubuntu-22.04 --exec python3 -B -m vm.run --prefix .tools/qemu", result="Python 24、Zig 18、QEMU 6 种配置通过；两轮关键串口输出相同，常规内存增加 65536 页。"},
     {kind="host", reference="vm/verified.json", revision="5d213faeabfc2bafd695168e12d305d6f67c1243", command="python -B check.py && wsl.exe -d Ubuntu-22.04 --exec python3 -B -m vm.run --prefix .tools/qemu", result="Python 17、Zig 9、QEMU 3 项通过；EDK II StartImage 分别返回 SUCCESS、UNSUPPORTED、NOT_FOUND。"},
 ]

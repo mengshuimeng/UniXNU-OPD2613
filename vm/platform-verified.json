@@ -1,0 +1,140 @@
+{
+  "source_revision": "4da2cfd7749d382ae47fd0982e65d1b8bea8e39c",
+  "scope": "QEMU virt / Cortex-A57 / TCG; not OPD2613 hardware",
+  "zig": "0.13.0",
+  "tests": {
+    "python": 24,
+    "zig": 18,
+    "qemu": 6
+  },
+  "probe": {
+    "machine": "ARM64",
+    "subsystem": "EFI_APPLICATION",
+    "entry_rva": "0x1000",
+    "size": 17408,
+    "sha256": "da1c088731e082475564f6d6ed4d94f1ca808ded47df77cf19ed12cad0fcb4ad"
+  },
+  "vm_parent": {
+    "machine": "ARM64",
+    "subsystem": "EFI_APPLICATION",
+    "entry_rva": "0x1000",
+    "size": 19456,
+    "sha256": "d6d3fe3ed8f595bf072e2e07496719a66496cd9a4f78426cc442174cee781524"
+  },
+  "firmware_sha256": "092388aafcb52093866968c603c0347253484dc032da4f2212b6fe80cdd2a6a0",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "cases": {
+    "ramfb": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 UEFI probe / observation only",
+      "fdt=absent",
+      "source=console mode=1 800x600 pitch_px=800 format=1",
+      "base=0x58430000 bytes=3145728 android_match=different",
+      "row_bytes=3200 required=1920000 end_exclusive=0x58730000",
+      "map_entries=29 stride=48 conventional_pages=120171",
+      "framebuffer_coverage=nonconventional",
+      "OPD2613-VM StartImage=0x0"
+    ],
+    "blt": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 UEFI probe / observation only",
+      "fdt=absent",
+      "source=console mode=12 1280x800 pitch_px=1280 format=3",
+      "base=0x0 bytes=0 android_match=different",
+      "layout not confirmed: UnsupportedFormat",
+      "map_entries=30 stride=48 conventional_pages=119943",
+      "framebuffer_coverage=unavailable",
+      "OPD2613-VM StartImage=0x8000000000000003"
+    ],
+    "none": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 UEFI probe / observation only",
+      "fdt=absent",
+      "GOP unavailable: 0x800000000000000e",
+      "map_entries=28 stride=48 conventional_pages=120959",
+      "framebuffer_coverage=unavailable",
+      "OPD2613-VM StartImage=0x800000000000000e"
+    ],
+    "dt-v2": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 UEFI probe / observation only",
+      "fdt=v17 cpus=2 ram_bytes=536870912 psci=hvc gic=v2",
+      "dt_mt6878=false ufs_hc_match=unknown",
+      "source=console mode=1 800x600 pitch_px=800 format=1",
+      "base=0x58430000 bytes=3145728 android_match=different",
+      "row_bytes=3200 required=1920000 end_exclusive=0x58730000",
+      "map_entries=28 stride=48 conventional_pages=120199",
+      "framebuffer_coverage=nonconventional",
+      "OPD2613-VM StartImage=0x0"
+    ],
+    "dt-v3": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 UEFI probe / observation only",
+      "fdt=v17 cpus=4 ram_bytes=536870912 psci=hvc gic=v3",
+      "dt_mt6878=false ufs_hc_match=unknown",
+      "source=console mode=1 800x600 pitch_px=800 format=1",
+      "base=0x58430000 bytes=3145728 android_match=different",
+      "row_bytes=3200 required=1920000 end_exclusive=0x58730000",
+      "map_entries=28 stride=48 conventional_pages=120199",
+      "framebuffer_coverage=nonconventional",
+      "OPD2613-VM StartImage=0x0"
+    ],
+    "dt-large": [
+      "OPD2613-VM LoadImage=0x0",
+      "OPD2613 UEFI probe / observation only",
+      "fdt=v17 cpus=4 ram_bytes=805306368 psci=hvc gic=v3",
+      "dt_mt6878=false ufs_hc_match=unknown",
+      "source=console mode=1 800x600 pitch_px=800 format=1",
+      "base=0x68430000 bytes=3145728 android_match=different",
+      "row_bytes=3200 required=1920000 end_exclusive=0x68730000",
+      "map_entries=28 stride=48 conventional_pages=185735",
+      "framebuffer_coverage=nonconventional",
+      "OPD2613-VM StartImage=0x0"
+    ]
+  },
+  "configurations": {
+    "ramfb": {
+      "display": "ramfb",
+      "cpus": 1,
+      "ram_mib": 512,
+      "dt_gic": null,
+      "machine": "virt,acpi=on"
+    },
+    "blt": {
+      "display": "virtio-gpu-pci",
+      "cpus": 1,
+      "ram_mib": 512,
+      "dt_gic": null,
+      "machine": "virt,acpi=on"
+    },
+    "none": {
+      "display": null,
+      "cpus": 1,
+      "ram_mib": 512,
+      "dt_gic": null,
+      "machine": "virt,acpi=on"
+    },
+    "dt-v2": {
+      "display": "ramfb",
+      "cpus": 2,
+      "ram_mib": 512,
+      "dt_gic": 2,
+      "machine": "virt,acpi=off,gic-version=2"
+    },
+    "dt-v3": {
+      "display": "ramfb",
+      "cpus": 4,
+      "ram_mib": 512,
+      "dt_gic": 3,
+      "machine": "virt,acpi=off,gic-version=3"
+    },
+    "dt-large": {
+      "display": "ramfb",
+      "cpus": 4,
+      "ram_mib": 768,
+      "dt_gic": 3,
+      "machine": "virt,acpi=off,gic-version=3"
+    }
+  },
+  "conventional_page_delta": 65536
+}

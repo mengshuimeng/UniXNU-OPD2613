@@ -6,7 +6,7 @@
 
 ## 可复现的成果
 
-[ARM64 虚拟机验证](vm/README.md) · 24 项 Python 测试、18 项 Zig 测试、6 次独立 QEMU 引导通过。只验证诊断程序，不代表整机移植完成。
+[ARM64 虚拟机验证记录](vm/platform-verified.json) · 24 项 Python 测试、18 项 Zig 测试、6 种 QEMU 引导配置通过。复跑时六组关键串口输出与首轮一致。只验证诊断程序，不代表整机移植完成。
 
 [NativeMali 主机验证记录](gpu/valhall-verified.md) · 两个合成片元着色器各生成 128 字节 Valhall 机器码；内置回归子集成功编译 8 次，未使用平板。
 

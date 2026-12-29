@@ -42,6 +42,8 @@ python3 -B -m vm.run
 
 ## 证据
 
+[六组平台诊断记录](platform-verified.json) 对应 [4da2cfd](https://github.com/mengshuimeng/UniXNU-OPD2613/commit/4da2cfd7749d382ae47fd0982e65d1b8bea8e39c)。两轮构建和运行的关键串口输出相同，记录中保留第二轮的哈希。4 核 GICv3 组增加 256 MiB 内存后，设备树所报容量从 536870912 变为 805306368 字节，UEFI 常规内存从 120199 增至 185735 页，差值恰好为 65536 页。三种 ACPI 配置仍返回原来的三种状态。
+
 [历史 GOP 测试](verified.json) 对应 [5d213fa](https://github.com/mengshuimeng/UniXNU-OPD2613/commit/5d213faeabfc2bafd695168e12d305d6f67c1243)，仅覆盖最初三种显示路径。
 
 六个用例及跨配置检查全部通过才生成 `build/vm/report.json`，其中包括应用与固件的 SHA256、QEMU 版本、各组配置和串口关键行。原始串口和模拟器诊断仅保存在本地 `build/vm/*.log`；测试程序二进制、虚拟盘、工具、固件不纳入版本库。不同构建的 PE 时间戳可能不同，应核对同一次运行的哈希。
