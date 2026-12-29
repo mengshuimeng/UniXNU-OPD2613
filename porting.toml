@@ -111,6 +111,7 @@ completion = ["需有可复现的 G615 离线编译，再独立核验调度、�
 limits = ["CSF 使用模拟地址和参考配置，原测试第 2、4 组缺外部 AIR；未实现 Mali XNU 驱动、固件管理或 GPU 加速。"]
 next_action = ["核实 MC2 拓扑和内存接口；用最小计算任务分别验证提交、同步和回读，与 CPU 参考值比较。"]
 evidence = [
+    {kind="host", reference="gpu/csf-verified.md", revision="229778a2806ee74ce070133f6e474d093fa5d8f7", command="python3 -u -B gpu/csf.py -j 4 && python3 -u -B gpu/csf.py --replay", result="计算根流各 216 B、绘制根流 496 B。Mesa 解码和 15 份输出重放一致性通过。上游 12 组通过、2 组跳过，未向硬件提交。"},
     {kind="host", reference="gpu/valhall-verified.md", revision="ff3dc55a12755db768d8c8a0073c99373581896a", command="python3 -u -B gpu/valhall.py -j 4 --out build/gpu/valhall-verified", result="两次 V1 的 NIR、机器码与反汇编各自一致，换用 V2 后三者均改变；两个变体各 128 字节机器码。nm73 子集成功编译 8 次，零失败。硬件驱动仍为 planned。"},
 ]
 
