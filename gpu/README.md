@@ -1,4 +1,6 @@
-# Mali-G615：主机离线编译
+# Mali-G615：主机离线编译与命令编码
+
+**[CSF v11 构建与重放](csf.md)** 使用相同的两个归档。它会重新构建所需的 Mesa v11 编解码模块，不需要先运行下面的编译器测试。
 
 ## NativeMali：从合成 MTLB 到 Valhall v11
 
@@ -36,7 +38,7 @@ cd build/gpu/valhall-verified
 - [主测试](valhall_smoke.cpp)在内存中构造含三个函数的合成 MTLB，开启摘要校验。先检查不存在的函数是否被拒绝且不产生二进制，再检查片元阶段、Mali 反射、二进制长度与摘要、NIR 和反汇编的混合指令。两次独立进程的三份输出必须逐字节一致；只把 `ColorConvert_f32` 从 V1 换到 V2 后三份输出必须全部改变。
 - [回归入口](valhall_regress.cpp)调用上游 `test_nativemetal73_port`，要求 8 次成功编译且零失败。包括绝对差、四线程组、内联汇编边界、旧元数据和旧版 MTLB。**不是全量测试**：原入口另需 `scanout_convert.air`、`runtime_examples.air`、`function_constant.air`，这些外部样本未提供，也未测试系统 metallib。
 
-同一架构的着色器编译成功不能验证 MC2 的内存映射、资源描述符、固件或同步。下一步是把编译结果交给命令编码器，并检查缓冲区和资源布局；再用实际 GPU 回读与 CPU 参考值比较。[板级和图形项目对照](upstreams.md)
+同一架构的着色器编译成功不能验证 MC2 的内存映射、资源描述符、固件或同步。主机上的 [CSF 测试](csf.md) 已能检查编码结果；硬件仍需独立验证。[板级和图形项目对照](upstreams.md)
 
 ## 旧 NativeMetal 基线：主机编译与解析
 
